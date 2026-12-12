@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cofarmen | Gestión de transportistas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #172d35;
+      --muted: #72838a;
+      --green: #157b63;
+      --green-dark: #0e604e;
+      --green-pale: #e8f4ef;
+      --canvas: #f5f8f6;
+      --line: #e5ece8;
+      --white: #fff;
+      --amber: #ab6812;
+      --amber-pale: #fff5e3;
+      --red: #b44843;
+      --red-pale: #fff0ef;
+      --shadow: 0 18px 50px rgba(27, 55, 53, .11);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font: 14px/1.5 "DM Sans", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      height: 74px; padding: 0 max(26px, calc((100% - 1220px) / 2));
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 13px; color: white; background: var(--green);
+      box-shadow: 0 7px 16px rgba(21, 123, 99, .2);
+    }
+    .brand-name { font: 800 17px/1.05 Manrope, sans-serif; letter-spacing: -.5px; }
+    .brand-caption { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .secure-label { color: var(--muted); display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .avatar-user {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 50%; color: var(--green-dark); background: var(--green-pale);
+      font-weight: 700; text-transform: uppercase;
+    }
+    .page { width: min(1220px, calc(100% - 52px)); margin: 38px auto 70px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 7px 0 6px; font: 800 clamp(25px, 3vw, 33px)/1.2 Manrope, sans-serif; letter-spacing: -1.15px; }
+    .subtitle { margin-bottom: 0; color: var(--muted); }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .primary-btn, .secondary-btn, .quiet-btn, .danger-btn {
+      min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 700; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .primary-btn { color: #fff; background: var(--green); box-shadow: 0 7px 15px rgba(21,123,99,.17); }
+    .primary-btn:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(21,123,99,.24); }
+    .secondary-btn { color: var(--green-dark); background: var(--green-pale); }
+    .secondary-btn:hover { background: #dcefe7; transform: translateY(-1px); }
+    .quiet-btn { color: #53656c; background: #f2f5f3; }
+    .quiet-btn:hover { background: #e9efeb; }
+    .danger-btn { color: var(--red); background: var(--red-pale); }
+    .danger-btn:hover { background: #ffe4e2; }
+    button:disabled { opacity: .55; cursor: wait; transform: none !important; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card {
+      min-height: 116px; padding: 18px 20px; background: var(--white);
+      border: 1px solid var(--line); border-radius: 15px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 9px 22px rgba(27,55,53,.07); }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: var(--green); background: var(--green-pale); }
+    .stat-card.warning .stat-icon { color: var(--amber); background: var(--amber-pale); }
+    .stat-card.alert .stat-icon { color: var(--red); background: var(--red-pale); }
+    .stat-number { margin-top: 10px; font: 800 26px/1 Manrope, sans-serif; letter-spacing: -.6px; }
+    .stat-foot { margin-top: 6px; color: var(--muted); font-size: 11px; }
+    .panel { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .panel-head { padding: 21px 22px 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .panel-title { margin: 0; font: 700 16px Manrope, sans-serif; }
+    .count-label { margin-left: 7px; padding: 3px 8px; border-radius: 20px; color: var(--muted); background: #f1f5f2; font: 600 11px "DM Sans", sans-serif; }
+    .search-wrap { position: relative; width: min(310px, 40vw); }
+    .search-wrap svg { position: absolute; top: 11px; left: 12px; color: #82918e; }
+    .search-input, .field input, .field select, .field textarea {
+      width: 100%; color: var(--ink); background: #fff; border: 1px solid #dfe8e3;
+      border-radius: 9px; outline: none; transition: border .15s, box-shadow .15s;
+    }
+    .search-input { height: 40px; padding: 0 12px 0 38px; }
+    .search-input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color: #69a995; box-shadow: 0 0 0 3px rgba(21,123,99,.1); }
+    .filters { padding: 0 22px 15px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+    .filter-chip { padding: 7px 12px; border: 0; border-radius: 20px; color: #64757b; background: transparent; font-size: 12px; font-weight: 600; }
+    .filter-chip:hover { background: #f1f5f2; }
+    .filter-chip.active { color: var(--green-dark); background: var(--green-pale); }
+    .list { min-height: 260px; }
+    .driver-row {
+      min-height: 78px; padding: 12px 22px; display: grid;
+      grid-template-columns: minmax(200px, 1.4fr) minmax(130px, .8fr) minmax(150px, 1fr) minmax(135px, .8fr) 32px;
+      align-items: center; gap: 14px; border-bottom: 1px solid #eff3f0;
+      cursor: pointer; transition: background .16s ease;
+    }
+    .driver-row:last-child { border-bottom: 0; }
+    .driver-row:hover { background: #f9fbfa; }
+    .person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .person-photo, .person-placeholder {
+      flex: 0 0 42px; width: 42px; height: 42px; border-radius: 13px; object-fit: cover;
+    }
+    .person-placeholder { display: grid; place-items: center; color: var(--green-dark); background: var(--green-pale); font-weight: 700; }
+    .person-name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .person-meta, .row-meta { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .row-label { margin-bottom: 4px; color: #97a39f; font-size: 10px; letter-spacing: .55px; text-transform: uppercase; }
+    .row-value { font-weight: 600; font-size: 12px; }
+    .status { width: max-content; max-width: 100%; padding: 5px 9px; display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.ok { color: #187653; background: #e9f5ed; }
+    .status.eventual { color: #9a620e; background: #fff3dc; }
+    .status.off { color: #a64e49; background: #fff0ef; }
+    .row-arrow { color: #9ca9a4; }
+    .empty { min-height: 240px; padding: 48px 20px; text-align: center; color: var(--muted); }
+    .empty-icon { width: 46px; height: 46px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 15px; color: var(--green); background: var(--green-pale); }
+    .empty strong { display: block; margin-bottom: 5px; color: var(--ink); }
+    .load-state { padding: 55px 20px; text-align: center; color: var(--muted); }
+    .spinner { width: 22px; height: 22px; margin: 0 auto 10px; border: 2px solid #dfe9e3; border-top-color: var(--green); border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .notice { margin-top: 15px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; color: #687b7e; background: #edf4f1; border-radius: 10px; font-size: 11px; }
+    .notice strong { color: #355a50; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 22px; display: none; align-items: center; justify-content: center; background: rgba(13, 30, 32, .48); backdrop-filter: blur(3px); }
+    .modal-backdrop.open { display: flex; animation: fadeIn .16s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal { width: min(650px, 100%); max-height: min(90vh, 850px); overflow: auto; background: #fff; border-radius: 17px; box-shadow: var(--shadow); animation: rise .2s ease-out; }
+    .modal.small { width: min(470px, 100%); }
+    @keyframes rise { from { opacity: .6; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-head { padding: 20px 23px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font: 700 18px Manrope, sans-serif; }
+    .modal-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .icon-button { width: 34px; height: 34px; display: grid; place-items: center; color: #70807d; background: #f2f6f3; border: 0; border-radius: 9px; transition: transform .15s, background .15s; }
+    .icon-button:hover { transform: rotate(5deg); background: #e8efeb; }
+    .modal-body { padding: 20px 23px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 14px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 6px; color: #53656b; font-size: 11px; font-weight: 700; }
+    .required { color: var(--red); }
+    .field input, .field select { height: 41px; padding: 0 11px; }
+    .field textarea { min-height: 76px; padding: 10px 11px; resize: vertical; }
+    .field-hint { margin-top: 5px; color: #8a9894; font-size: 10px; }
+    .check-row { min-height: 41px; padding: 0 11px; display: flex; align-items: center; gap: 9px; border: 1px solid #dfe8e3; border-radius: 9px; }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--green); }
+    .photo-field { display: flex; align-items: center; gap: 13px; }
+    .photo-preview { width: 54px; height: 54px; display: grid; place-items: center; overflow: hidden; border-radius: 14px; color: var(--green); background: var(--green-pale); }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-field input { height: auto; padding: 0; border: 0; font-size: 11px; }
+    .modal-foot { padding: 15px 23px; display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); }
+    .modal-foot-right { display: flex; gap: 9px; margin-left: auto; }
+    .profile-hero { padding: 22px 23px; display: flex; align-items: center; gap: 16px; background: linear-gradient(110deg, #f3f8f5, #fff); }
+    .profile-photo, .profile-placeholder { width: 76px; height: 76px; flex: 0 0 76px; object-fit: cover; border-radius: 20px; }
+    .profile-placeholder { display: grid; place-items: center; color: var(--green); background: var(--green-pale); font: 800 22px Manrope; }
+    .profile-name { margin: 0 0 4px; font: 800 20px Manrope, sans-serif; letter-spacing: -.5px; }
+    .profile-dni { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .detail-item { padding: 12px; background: #f7f9f8; border-radius: 10px; }
+    .detail-item.wide { grid-column: 1 / -1; }
+    .detail-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .6px; }
+    .detail-value { margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
+    .requirements { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .requirements-title { margin-bottom: 10px; font-weight: 700; font-size: 12px; }
+    .requirement { padding: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #eff3f0; font-size: 12px; }
+    .requirement:first-of-type { border-top: 0; }
+    .req-state { font-size: 11px; font-weight: 700; }
+    .req-state.yes { color: var(--green); }
+    .req-state.no { color: var(--red); }
+    .auth-box { margin-top: 14px; padding: 13px; border: 1px solid #f1dfbd; border-radius: 11px; background: #fffbf3; }
+    .auth-box-title { margin-bottom: 5px; color: #80550d; font-weight: 700; font-size: 12px; }
+    .auth-box p { margin: 0; color: #796f5c; font-size: 11px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: min(430px, calc(100% - 48px)); padding: 13px 16px; color: #fff; background: #203d3b; border-radius: 11px; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #963f3b; }
+    .director-tag { margin-left: 8px; padding: 4px 7px; border-radius: 6px; color: #885707; background: #fff3d9; font-size: 10px; font-weight: 700; }
+    .hidden { display: none !important; }
+    .login-gate { position: fixed; inset: 0; z-index: 70; padding: 24px; display: grid; place-items: center; background: rgba(15, 36, 36, .76); backdrop-filter: blur(7px); }
+    .login-card { width: min(420px, 100%); padding: 34px; text-align: center; background: #fff; border-radius: 18px; box-shadow: var(--shadow); }
+    .login-card .brand-mark { width: 52px; height: 52px; margin: 0 auto 18px; }
+    .login-card h1 { margin-bottom: 8px; font-size: 24px; }
+    .login-card p { margin-bottom: 22px; color: var(--muted); font-size: 13px; }
+    .login-error { margin-top: 14px; color: var(--red); font-size: 12px; }
+    .google-login { width: 100%; }
+    @media (max-width: 760px) {
+      .topbar { height: 66px; padding: 0 18px; }
+      .page { width: calc(100% - 32px); margin: 28px auto 48px; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-card { min-height: 105px; padding: 14px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hero .primary-btn { width: 100%; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .search-wrap { width: 100%; }
+      .driver-row { grid-template-columns: minmax(180px, 1fr) 32px; padding: 12px 16px; }
+      .driver-row > .row-cell { display: none; }
+      .filters { padding-left: 16px; padding-right: 16px; overflow-x: auto; }
+      .filter-chip { flex: 0 0 auto; }
+      .panel-head { padding-left: 16px; padding-right: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .modal-backdrop { padding: 10px; }
+      .modal { max-height: 94vh; }
+      .modal-body, .modal-head, .modal-foot { padding-left: 17px; padding-right: 17px; }
+      .secure-label { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 2.8 24 6.7v6.8c0 6.1-4.2 9.8-10 12-5.8-2.2-10-5.9-10-12V6.7l10-3.9Z" stroke="white" stroke-width="1.8"/><path d="M8.2 14h11.6M14 8.2v11.6" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="eyebrow">COFARMEN</div>
+      <h1>Registro de transportistas</h1>
+      <p>Ingresá con tu cuenta Google autorizada para consultar y administrar el registro.</p>
+      <div id="googleLoginButton"></div>
+      <div class="login-error" id="loginError" role="alert"></div>
+    </div>
+  </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2.8 24 6.7v6.8c0 6.1-4.2 9.8-10 12-5.8-2.2-10-5.9-10-12V6.7l10-3.9Z" stroke="white" stroke-width="1.8"/>
+            <path d="M8.2 14h11.6M14 8.2v11.6" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div><div class="brand-name">COFARMEN</div><div class="brand-caption">Gestión de transportistas</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="secure-label">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 16 5v4.1c0 3.7-2.5 6-6 7.4-3.5-1.4-6-3.7-6-7.4V5l6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Acceso verificado
+        </div>
+        <div class="avatar-user" id="userAvatar">C</div>
+        <button class="quiet-btn hidden" id="logoutBtn" onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Panel de control</div>
+          <h1>Transportistas</h1>
+          <p class="subtitle">Consultá documentación, habilitaciones y vencimientos.</p>
+        </div>
+        <button class="primary-btn" id="newDriverBtn" onclick="openDriverForm()">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Nuevo transportista
+        </button>
+      </section>
+
+      <section class="stats" aria-label="Resumen">
+        <article class="stat-card"><div class="stat-top"><span>Total registrados</span><span class="stat-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M13.5 17v-1.5A3.5 3.5 0 0 0 10 12H5.5A3.5 3.5 0 0 0 2 15.5V17M7.8 9A3.5 3.5 0 1 0 7.8 2a3.5 3.5 0 0 0 0 7ZM14 2.2a3.5 3.5 0 0 1 0 6.8m4 8v-1.5a3.5 3.5 0 0 0-2.7-3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></div><div class="stat-number" id="statTotal">—</div><div class="stat-foot">En el registro de Cofarmen</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Habilitados</span><span class="stat-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="m4 10.2 3.8 3.7L16 5.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="stat-number" id="statEnabled">—</div><div class="stat-foot">Requisitos cumplidos o autorización vigente</div></article>
+        <article class="stat-card warning"><div class="stat-top"><span>Vencen pronto</span><span class="stat-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 5.5v4.8l3 1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div><div class="stat-number" id="statExpiring">—</div><div class="stat-foot">Licencia o autorización en 30 días</div></article>
+        <article class="stat-card alert"><div class="stat-top"><span>Requieren atención</span><span class="stat-icon"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 18 17H2L10 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 7v4.5m0 2.5v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div><div class="stat-number" id="statAttention">—</div><div class="stat-foot">Requisitos incompletos o vencidos</div></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Directorio <span class="count-label" id="driverCount">0</span></h2>
+          <label class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 4.1 4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="Buscar por apellido, nombre o DNI…" oninput="renderDrivers()">
+          </label>
+        </div>
+        <div class="filters">
+          <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">Todos</button>
+          <button class="filter-chip" data-filter="enabled" onclick="setFilter('enabled', this)">Habilitados</button>
+          <button class="filter-chip" data-filter="attention" onclick="setFilter('attention', this)">Requieren atención</button>
+        </div>
+        <div class="list" id="driverList"><div class="load-state"><div class="spinner"></div>Cargando registro seguro…</div></div>
+      </section>
+      <div class="notice">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="flex:0 0 auto;margin-top:1px"><path d="M10 2.5 16 5v4.1c0 3.7-2.5 6-6 7.4-3.5-1.4-6-3.7-6-7.4V5l6-2.5Z" stroke="currentColor" stroke-width="1.4"/><path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><strong>Control de habilitación:</strong> para habilitación ordinaria se requieren licencia vigente y curso de inducción realizado. La autorización eventual de la directora técnica es excepcional, queda auditada y vence automáticamente en la fecha indicada.</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="backdropClose(event)"><div class="modal" id="modalContent" role="dialog" aria-modal="true"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleSignIn()"></script>
+  <script>
+    var drivers = [];
+    var currentUser = '';
+    var isDirector = false;
+    var activeFilter = 'all';
+    var selectedPhoto = null;
+    var toastTimer = null;
+    var sessionToken = null;
+    var googleTokenClient = null;
+    var photoObjectUrls = {};
+    var photoLoads = {};
+    var googleSignInInitialized = false;
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeModal();
+    });
+
+    function startApp() {
+      var config = window.COFARMEN_CONFIG || {};
+      if (!config.googleClientId || config.googleClientId.indexOf('REEMPLAZAR-') === 0 ||
+          !config.apiBaseUrl || config.apiBaseUrl.indexOf('REEMPLAZAR-') !== -1) {
+        document.getElementById('loginError').textContent = 'Falta configurar config.js antes de publicar en GitHub Pages.';
+        return;
+      }
+      if (window.google && window.google.accounts) initializeGoogleSignIn();
+    }
+
+    function initializeGoogleSignIn() {
+      var config = window.COFARMEN_CONFIG || {};
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2 || !config.googleClientId ||
+          config.googleClientId.indexOf('REEMPLAZAR-') === 0 || googleSignInInitialized) return;
+      googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: config.googleClientId,
+        scope: 'openid email profile https://www.googleapis.com/auth/spreadsheets',
+        callback: handleGoogleToken
+      });
+      document.getElementById('googleLoginButton').innerHTML =
+        '<button type="button" class="primary-btn google-login" onclick="beginGoogleSignIn()">Continuar con mi cuenta Google</button>';
+      googleSignInInitialized = true;
+    }
+
+    function beginGoogleSignIn() {
+      if (!googleTokenClient) {
+        document.getElementById('loginError').textContent = 'No se pudo cargar el inicio de sesión de Google. Recargá la página.';
+        return;
+      }
+      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+    }
+
+    async function handleGoogleToken(response) {
+      if (response.error || !response.access_token) {
+        document.getElementById('loginError').textContent = 'No se completó el inicio de sesión con Google.';
+        return;
+      }
+      sessionToken = response.access_token;
+      try {
+        var data = await refreshData();
+        currentUser = data.email || '';
+        document.getElementById('userAvatar').textContent = currentUser.charAt(0) || 'C';
+        document.getElementById('userAvatar').title = currentUser;
+        document.getElementById('logoutBtn').classList.remove('hidden');
+        document.getElementById('loginError').textContent = '';
+        document.getElementById('loginGate').classList.add('hidden');
+      } catch (error) {
+        sessionToken = null;
+        document.getElementById('loginError').textContent = error.message || 'No se pudo validar el acceso.';
+      }
+    }
+
+    async function apiRequest(path, options) {
+      if (!sessionToken) throw new Error('Iniciá sesión para continuar.');
+      var config = window.COFARMEN_CONFIG;
+      var requestOptions = Object.assign({}, options || {});
+      requestOptions.headers = Object.assign({}, requestOptions.headers || {}, {
+        Authorization: 'Bearer ' + sessionToken
+      });
+      if (requestOptions.body && typeof requestOptions.body !== 'string') {
+        requestOptions.headers['Content-Type'] = 'application/json';
+        requestOptions.body = JSON.stringify(requestOptions.body);
+      }
+      var response = await fetch(config.apiBaseUrl.replace(/\/$/, '') + path, requestOptions);
+      var result = await response.json().catch(function () { return {}; });
+      if (!response.ok) throw new Error(result.error || 'No se pudo completar la operación.');
+      return result;
+    }
+
+    function loadPhotos(root) {
+      if (!sessionToken || !root) return;
+      root.querySelectorAll('img[data-driver-photo]').forEach(function (image) {
+        var id = image.dataset.driverPhoto;
+        if (photoObjectUrls[id]) {
+          image.src = photoObjectUrls[id];
+          return;
+        }
+        if (photoLoads[id]) return;
+        photoLoads[id] = fetch(
+          window.COFARMEN_CONFIG.apiBaseUrl.replace(/\/$/, '') + '/api/drivers/' + encodeURIComponent(id) + '/photo',
+          { headers: { Authorization: 'Bearer ' + sessionToken } }
+        ).then(function (response) {
+          if (!response.ok) throw new Error('No se pudo cargar la foto del transportista.');
+          return response.blob();
+        }).then(function (blob) {
+          photoObjectUrls[id] = URL.createObjectURL(blob);
+          document.querySelectorAll('img[data-driver-photo]').forEach(function (currentImage) {
+            if (currentImage.dataset.driverPhoto === id) currentImage.src = photoObjectUrls[id];
+          });
+        }).catch(function (error) {
+          document.querySelectorAll('img[data-driver-photo]').forEach(function (currentImage) {
+            if (currentImage.dataset.driverPhoto !== id) return;
+            var driver = findDriver(id);
+            var fallback = document.createElement('div');
+            fallback.className = currentImage.classList.contains('profile-photo') ? 'profile-placeholder' :
+              (currentImage.closest('.photo-preview') ? 'photo-preview' : 'person-placeholder');
+            fallback.textContent = initials(driver ? driver.firstName + ' ' + driver.lastName : '');
+            currentImage.replaceWith(fallback);
+          });
+          console.error(error);
+          showToast(error.message, true);
+        }).finally(function () {
+          delete photoLoads[id];
+        });
+      });
+    }
+
+    async function refreshData(openId) {
+      var data = await apiRequest('/api/drivers');
+      drivers = data.drivers || [];
+      isDirector = data.isDirector === true;
+      renderDrivers();
+      renderStats();
+      if (openId) openProfile(openId);
+      return data;
+    }
+
+    function logout() {
+      sessionToken = null;
+      currentUser = '';
+      drivers = [];
+      Object.keys(photoObjectUrls).forEach(function (id) { URL.revokeObjectURL(photoObjectUrls[id]); });
+      photoObjectUrls = {};
+      photoLoads = {};
+      isDirector = false;
+      closeModal();
+      renderDrivers();
+      renderStats();
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginGate').classList.remove('hidden');
+    }
+
+    function renderStats() {
+      var enabled = drivers.filter(function (driver) { return driver.status === 'habilitado' || driver.status === 'eventual'; });
+      var expiring = drivers.filter(function (driver) {
+        return isWithinDays(driver.licenseExpiry, 30) || isWithinDays(driver.eventualUntil, 30);
+      });
+      var attention = drivers.filter(needsAttention);
+      document.getElementById('statTotal').textContent = drivers.length;
+      document.getElementById('statEnabled').textContent = enabled.length;
+      document.getElementById('statExpiring').textContent = expiring.length;
+      document.getElementById('statAttention').textContent = attention.length;
+    }
+
+    function renderDrivers() {
+      var query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      var matches = drivers.filter(function (driver) {
+        var text = [driver.lastName, driver.firstName, driver.dni].join(' ').toLowerCase();
+        var filterMatch = activeFilter === 'all' ||
+          (activeFilter === 'enabled' && (driver.status === 'habilitado' || driver.status === 'eventual')) ||
+          (activeFilter === 'attention' && needsAttention(driver));
+        return filterMatch && (!query || text.indexOf(query) !== -1);
+      }).sort(function (a, b) {
+        return a.lastName.localeCompare(b.lastName, 'es') || a.firstName.localeCompare(b.firstName, 'es');
+      });
+      document.getElementById('driverCount').textContent = matches.length;
+      var list = document.getElementById('driverList');
+      if (!matches.length) {
+        list.innerHTML = '<div class="empty"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 4.1 4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>' +
+          '<strong>' + (drivers.length ? 'No encontramos resultados' : 'Todavía no hay transportistas') + '</strong>' +
+          '<span>' + (drivers.length ? 'Probá con otro nombre o número de DNI.' : 'Agregá el primer registro para comenzar.') + '</span></div>';
+        return;
+      }
+      list.innerHTML = matches.map(function (driver) {
+        var status = statusInfo(driver);
+        var photo = driver.hasPhoto
+          ? '<img class="person-photo" data-driver-photo="' + escapeHtml(driver.id) + '" alt="">'
+          : avatarMarkup(driver.firstName + ' ' + driver.lastName);
+        return '<article class="driver-row" role="button" tabindex="0" onclick="openProfile(\'' + escapeJs(driver.id) + '\')" onkeydown="if(event.key===\'Enter\')openProfile(\'' + escapeJs(driver.id) + '\')">' +
+          '<div class="person">' + photo + '<div style="min-width:0"><div class="person-name">' + escapeHtml(driver.lastName + ', ' + driver.firstName) + '</div><div class="person-meta">DNI ' + escapeHtml(driver.dni) + '</div></div></div>' +
+          '<div class="row-cell"><div class="row-label">Licencia</div><div class="row-value">' + (driver.licenseExpiry ? (driver.licenseValid ? 'Vence ' : 'Vencida ') + formatDate(driver.licenseExpiry) : 'Sin registrar') + '</div></div>' +
+          '<div class="row-cell"><div class="row-label">Curso de inducción</div><div class="row-value">' + (driver.courseCompleted ? 'Realizado' : 'Pendiente') + '</div></div>' +
+          '<div class="row-cell"><div class="row-label">Estado</div><span class="status ' + status.className + '">' + status.label + '</span></div>' +
+          '<div class="row-arrow"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="m7.5 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></article>';
+      }).join('');
+      loadPhotos(list);
+    }
+
+    function statusInfo(driver) {
+      if (driver.status === 'habilitado') return { label: 'Habilitado', className: 'ok' };
+      if (driver.status === 'eventual') return { label: 'Eventual · hasta ' + formatDate(driver.eventualUntil), className: 'eventual' };
+      if (driver.eventualUntil) return { label: 'Autorización vencida', className: 'off' };
+      return { label: 'Inhabilitado', className: 'off' };
+    }
+
+    function needsAttention(driver) {
+      return driver.status === 'inactivo' || !driver.courseCompleted || !driver.licenseValid ||
+        isWithinDays(driver.licenseExpiry, 30) || isWithinDays(driver.eventualUntil, 30);
+    }
+
+    function isWithinDays(value, days) {
+      if (!value) return false;
+      var date = new Date(value + 'T00:00:00');
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var limit = new Date(today);
+      limit.setDate(limit.getDate() + days);
+      return date >= today && date <= limit;
+    }
+
+    function setFilter(filter, button) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(function (item) { item.classList.remove('active'); });
+      button.classList.add('active');
+      renderDrivers();
+    }
+
+    function openDriverForm(driver) {
+      selectedPhoto = null;
+      var editing = Boolean(driver);
+      var item = driver || {};
+      var markup = '<div class="modal-head"><div><h2>' + (editing ? 'Editar transportista' : 'Nuevo transportista') + '</h2><p class="modal-subtitle">Registrá sus datos y documentación habilitante.</p></div>' +
+        '<button class="icon-button" aria-label="Cerrar" onclick="closeModal()">' + closeIcon() + '</button></div>' +
+        '<form id="driverForm" onsubmit="submitDriver(event)"><div class="modal-body"><div class="form-grid">' +
+        field('lastName', 'Apellido', item.lastName, true) + field('firstName', 'Nombre', item.firstName, true) +
+        field('dni', 'DNI', item.dni, true, 'text', 'Solo números, sin puntos.') +
+        field('phone', 'Teléfono', item.phone) + field('email', 'Email', item.email, false, 'email') +
+        field('address', 'Domicilio', item.address, false, 'text', '', true) +
+        field('licenseNumber', 'Número de licencia', item.licenseNumber) +
+        field('licenseExpiry', 'Vencimiento de licencia', item.licenseExpiry, false, 'date') +
+        '<div class="field"><label>Curso de inducción de buenas prácticas</label><label class="check-row"><input id="courseCompleted" type="checkbox" ' + (item.courseCompleted ? 'checked' : '') + ' onchange="toggleCourseDate()"><span>Curso realizado</span></label></div>' +
+        '<div class="field" id="courseDateWrap"><label for="courseDate">Fecha del curso' + (item.courseCompleted ? ' <span class="required">*</span>' : '') + '</label><input id="courseDate" type="date" value="' + escapeHtml(item.courseDate || '') + '"></div>' +
+        '<div class="field full"><label>Foto del transportista</label><div class="photo-field"><div class="photo-preview" id="photoPreview">' +
+        (item.hasPhoto ? '<img data-driver-photo="' + escapeHtml(item.id) + '" alt="Foto actual">' : personIcon()) +
+        '</div><div><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" disabled><div class="field-hint">Carga pausada hasta contar con almacenamiento privado para las fotos.</div></div></div></div>' +
+        '<div class="field full"><label for="notes">Observaciones</label><textarea id="notes" maxlength="500">' + escapeHtml(item.notes || '') + '</textarea></div>' +
+        '</div></div><div class="modal-foot"><span class="field-hint"><span class="required">*</span> Campo obligatorio</span><div class="modal-foot-right"><button type="button" class="quiet-btn" onclick="closeModal()">Cancelar</button><button type="submit" class="primary-btn" id="saveDriverBtn">' + (editing ? 'Guardar cambios' : 'Crear ficha') + '</button></div></div></form>';
+      showModal(markup);
+      loadPhotos(document.getElementById('modalContent'));
+      document.getElementById('driverForm').dataset.id = item.id || '';
+      toggleCourseDate();
+    }
+
+    function field(id, label, value, required, type, hint, full) {
+      type = type || 'text';
+      return '<div class="field ' + (full ? 'full' : '') + '"><label for="' + id + '">' + label + (required ? ' <span class="required">*</span>' : '') + '</label>' +
+        '<input id="' + id + '" type="' + type + '" value="' + escapeHtml(value || '') + '" ' + (required ? 'required' : '') + ' ' +
+        (id === 'dni' ? 'inputmode="numeric" maxlength="9"' : '') + '>' + (hint ? '<div class="field-hint">' + hint + '</div>' : '') + '</div>';
+    }
+
+    function toggleCourseDate() {
+      var completed = document.getElementById('courseCompleted').checked;
+      var input = document.getElementById('courseDate');
+      input.required = completed;
+      document.getElementById('courseDateWrap').querySelector('label').innerHTML = 'Fecha del curso' + (completed ? ' <span class="required">*</span>' : '');
+    }
+
+    function previewPhoto(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        event.target.value = '';
+        selectedPhoto = null;
+        showToast('La foto supera el tamaño máximo de 3 MB.', true);
+        return;
+      }
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        event.target.value = '';
+        selectedPhoto = null;
+        showToast('Elegí una imagen JPG, PNG o WebP.', true);
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        selectedPhoto = { content: reader.result, name: file.name };
+        document.getElementById('photoPreview').innerHTML = '<img src="' + reader.result + '" alt="Vista previa">';
+      };
+      reader.onerror = function () { showToast('No se pudo leer la foto.', true); };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitDriver(event) {
+      event.preventDefault();
+      var form = document.getElementById('driverForm');
+      var button = document.getElementById('saveDriverBtn');
+      button.disabled = true;
+      button.textContent = 'Guardando…';
+      var payload = {
+        id: form.dataset.id,
+        lastName: document.getElementById('lastName').value,
+        firstName: document.getElementById('firstName').value,
+        dni: document.getElementById('dni').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        address: document.getElementById('address').value,
+        licenseNumber: document.getElementById('licenseNumber').value,
+        licenseExpiry: document.getElementById('licenseExpiry').value,
+        courseCompleted: document.getElementById('courseCompleted').checked,
+        courseDate: document.getElementById('courseDate').value,
+        notes: document.getElementById('notes').value,
+        photo: selectedPhoto
+      };
+      var replacingPhoto = Boolean(selectedPhoto);
+      try {
+        var result = await apiRequest(payload.id
+          ? '/api/drivers/' + encodeURIComponent(payload.id)
+          : '/api/drivers', {
+          method: payload.id ? 'PUT' : 'POST',
+          body: payload
+        });
+        if (replacingPhoto && payload.id && photoObjectUrls[payload.id]) {
+          URL.revokeObjectURL(photoObjectUrls[payload.id]);
+          delete photoObjectUrls[payload.id];
+        }
+        var index = drivers.findIndex(function (driver) { return driver.id === result.driver.id; });
+        if (index >= 0) drivers[index] = result.driver;
+        else drivers.push(result.driver);
+        closeModal();
+        renderDrivers();
+        renderStats();
+        showToast(payload.id ? 'Ficha actualizada correctamente.' : 'Transportista registrado correctamente.');
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = form.dataset.id ? 'Guardar cambios' : 'Crear ficha';
+        showToast(error.message || 'No se pudo guardar el registro.', true);
+      }
+    }
+
+    function openProfile(id) {
+      var driver = drivers.find(function (item) { return item.id === id; });
+      if (!driver) return;
+      var status = statusInfo(driver);
+      var photo = driver.hasPhoto
+        ? '<img class="profile-photo" data-driver-photo="' + escapeHtml(driver.id) + '" alt="Foto de ' + escapeHtml(driver.firstName) + '">'
+        : '<div class="profile-placeholder">' + escapeHtml(initials(driver.firstName + ' ' + driver.lastName)) + '</div>';
+      var authContent = '';
+      if (driver.eventualUntil) {
+        authContent = '<div class="auth-box"><div class="auth-box-title">' +
+          (driver.status === 'eventual' ? 'Autorización eventual vigente hasta ' + formatDate(driver.eventualUntil) : 'Autorización eventual vencida el ' + formatDate(driver.eventualUntil)) +
+          '</div><p>' + escapeHtml(driver.eventualReason || 'Sin motivo registrado') + '</p><p style="margin-top:5px">Autorizó: ' + escapeHtml(driver.authorizedBy || 'No registrado') + '</p></div>';
+      }
+      var directorActions = isDirector
+        ? '<button class="secondary-btn" onclick="openAuthorization(\'' + escapeJs(driver.id) + '\')">' + (driver.eventualUntil ? 'Renovar autorización' : 'Autorizar período eventual') + '</button>' +
+          (driver.eventualUntil ? '<button class="danger-btn" onclick="revokeAuthorization(\'' + escapeJs(driver.id) + '\')">Retirar autorización</button>' : '')
+        : '';
+      var markup = '<div class="modal-head"><div><h2>Ficha del transportista</h2><p class="modal-subtitle">Registro personal y control de habilitación</p></div><button class="icon-button" aria-label="Cerrar" onclick="closeModal()">' + closeIcon() + '</button></div>' +
+        '<div class="profile-hero">' + photo + '<div><h3 class="profile-name">' + escapeHtml(driver.lastName + ', ' + driver.firstName) + '</h3><div class="profile-dni">DNI ' + escapeHtml(driver.dni) + '</div><span class="status ' + status.className + '">' + status.label + '</span>' + (isDirector ? '<span class="director-tag">Directora técnica</span>' : '') + '</div></div>' +
+        '<div class="modal-body"><div class="detail-grid">' +
+        detail('Teléfono', driver.phone) + detail('Email', driver.email) +
+        detail('Domicilio', driver.address, true) + detail('Número de licencia', driver.licenseNumber) +
+        detail('Vencimiento de licencia', driver.licenseExpiry ? formatDate(driver.licenseExpiry) : 'Sin registrar') +
+        detail('Curso de inducción', driver.courseCompleted ? 'Realizado · ' + formatDate(driver.courseDate) : 'Pendiente') +
+        (driver.notes ? detail('Observaciones', driver.notes, true) : '') +
+        '</div><div class="requirements"><div class="requirements-title">Requisitos obligatorios</div>' +
+        '<div class="requirement"><span>Licencia de conducir vigente</span><span class="req-state ' + (driver.licenseValid ? 'yes' : 'no') + '">' + (driver.licenseValid ? 'Vigente' : (driver.licenseExpiry ? 'Vencida' : 'No registrada')) + '</span></div>' +
+        '<div class="requirement"><span>Curso de inducción realizado</span><span class="req-state ' + (driver.courseCompleted ? 'yes' : 'no') + '">' + (driver.courseCompleted ? 'Realizado' : 'Pendiente') + '</span></div></div>' +
+        authContent + '</div><div class="modal-foot"><div style="display:flex;gap:8px;flex-wrap:wrap">' + directorActions + '</div><div class="modal-foot-right"><button class="quiet-btn" onclick="openDriverForm(findDriver(\'' + escapeJs(driver.id) + '\'))">Editar ficha</button></div></div>';
+      showModal(markup);
+      loadPhotos(document.getElementById('modalContent'));
+    }
+
+    function detail(label, value, wide) {
+      return '<div class="detail-item ' + (wide ? 'wide' : '') + '"><div class="detail-label">' + label + '</div><div class="detail-value">' + (value ? escapeHtml(value) : '—') + '</div></div>';
+    }
+
+    function openAuthorization(id) {
+      var driver = findDriver(id);
+      var today = new Date();
+      var minDate = new Date(today);
+      minDate.setDate(minDate.getDate() + 1);
+      var min = localDateString(minDate);
+      var suggested = new Date(today);
+      suggested.setDate(suggested.getDate() + 30);
+      var form = '<div class="modal-head"><div><h2>Autorización eventual</h2><p class="modal-subtitle">' + escapeHtml(driver.lastName + ', ' + driver.firstName) + ' · DNI ' + escapeHtml(driver.dni) + '</p></div><button class="icon-button" onclick="openProfile(\'' + escapeJs(id) + '\')">' + closeIcon() + '</button></div>' +
+        '<form onsubmit="submitAuthorization(event,\'' + escapeJs(id) + '\')"><div class="modal-body"><div class="auth-box" style="margin:0 0 16px"><div class="auth-box-title">Autorización excepcional</div><p>La autorización puede habilitar durante el plazo indicado aunque falte licencia vigente o el curso. Los requisitos y sus estados permanecerán registrados en la ficha.</p></div>' +
+        '<div class="form-grid"><div class="field full"><label for="authUntil">Habilitada hasta <span class="required">*</span></label><input id="authUntil" type="date" min="' + min + '" value="' + (driver.eventualUntil && driver.eventualUntil >= min ? driver.eventualUntil : localDateString(suggested)) + '" required></div>' +
+        '<div class="field full"><label for="authReason">Motivo de la autorización <span class="required">*</span></label><textarea id="authReason" maxlength="500" required placeholder="Indicá el motivo y las condiciones de la autorización">' + escapeHtml(driver.eventualReason || '') + '</textarea><div class="field-hint">Máximo 500 caracteres. Se registrará la cuenta Google de la directora técnica.</div></div></div></div>' +
+        '<div class="modal-foot"><button type="button" class="quiet-btn" onclick="openProfile(\'' + escapeJs(id) + '\')">Cancelar</button><div class="modal-foot-right"><button type="submit" class="primary-btn" id="authSubmit">Confirmar autorización</button></div></div></form>';
+      showModal(form, true);
+    }
+
+    async function submitAuthorization(event, id) {
+      event.preventDefault();
+      var button = document.getElementById('authSubmit');
+      button.disabled = true;
+      button.textContent = 'Registrando…';
+      try {
+        await apiRequest('/api/drivers/' + encodeURIComponent(id) + '/authorization', {
+          method: 'POST',
+          body: {
+            until: document.getElementById('authUntil').value,
+            reason: document.getElementById('authReason').value
+          }
+        });
+        showToast('Autorización eventual registrada. El plazo se controlará automáticamente.');
+        await refreshData(id);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = 'Confirmar autorización';
+        showToast(error.message || 'No se pudo registrar la autorización.', true);
+      }
+    }
+
+    async function revokeAuthorization(id) {
+      if (!window.confirm('¿Retirar la autorización eventual? Si no cumple ambos requisitos ordinarios, quedará inhabilitado.')) return;
+      try {
+        await apiRequest('/api/drivers/' + encodeURIComponent(id) + '/revoke-authorization', {
+          method: 'POST'
+        });
+        showToast('Autorización retirada.');
+        await refreshData(id);
+      } catch (error) {
+        showToast(error.message || 'No se pudo retirar la autorización.', true);
+      }
+    }
+
+    function findDriver(id) { return drivers.find(function (driver) { return driver.id === id; }); }
+    function showModal(markup, small) {
+      var modal = document.getElementById('modalContent');
+      modal.className = 'modal' + (small ? ' small' : '');
+      modal.innerHTML = markup;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      loadPhotos(modal);
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+      selectedPhoto = null;
+    }
+    function backdropClose(event) { if (event.target.id === 'modalBackdrop') closeModal(); }
+    function showToast(message, error) {
+      var toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show' + (error ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.className = 'toast'; }, 4000);
+    }
+    function formatDate(value) {
+      if (!value) return '—';
+      var parts = value.split('-');
+      return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : value;
+    }
+    function localDateString(date) {
+      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+    function initials(value) {
+      return String(value || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0); }).join('').toUpperCase() || 'C';
+    }
+    function avatarMarkup(value) { return '<div class="person-placeholder" aria-hidden="true">' + escapeHtml(initials(value)) + '</div>'; }
+    function personIcon() { return '<svg width="22" height="22" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'; }
+    function closeIcon() { return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'; }
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
+    function escapeJs(value) {
+      return String(value == null ? '' : value).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]/g, ' ');
+    }
+
+    startApp();
+  </script>
+</body>
+</html>
